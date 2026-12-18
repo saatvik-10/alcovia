@@ -1,12 +1,58 @@
-import { expect, test } from "bun:test";
-import {
-  call,
-  errorCode,
-  setupTestState,
-  resetData,
-} from "../src/utils/helpers";
+import { expect, spyOn, test } from "bun:test";
+import { call, errorCode, setupTestState, resetData } from "./helpers";
 
 setupTestState();
+
+test("unauthorized action calls do not append action records", async () => {
+  expect(
+    await errorCode(() =>
+      call("escalate_to_coach", {
+        caller_id: "P001",
+        role: "parent",
+        args: {
+          student_id: "ST002",
+          reason: "help",
+          summary: "Please review.",
+        },
+      }),
+    ),
+  ).toBe("forbidden");
+  expect(
+    await errorCode(() =>
+      call("log_feedback", {
+        caller_id: "P001",
+        role: "parent",
+        args: { student_id: "ST002", text: "Please review." },
+      }),
+    ),
+  ).toBe("forbidden");
+  expect(await Bun.file(`${import.meta.dir}/../actions_log.jsonl`).text()).toBe(
+    "",
+  );
+});
+
+test("an action log write failure does not poison later action writes", async () => {
+  const write = spyOn(Bun, "write").mockRejectedValueOnce(
+    new Error("disk unavailable"),
+  );
+  try {
+    await expect(
+      call("log_feedback", {
+        caller_id: "ST009",
+        role: "teen",
+        args: { student_id: "ST009", text: "The first write fails." },
+      }),
+    ).rejects.toThrow("disk unavailable");
+  } finally {
+    write.mockRestore();
+  }
+  const next = await call("log_feedback", {
+    caller_id: "ST009",
+    role: "teen",
+    args: { student_id: "ST009", text: "The next write succeeds." },
+  });
+  expect(next.data.feedback.feedback_id).toBe("FB-0001");
+});
 
 test("successful action calls get unique IDs, correct coach routing, and one log row each", async () => {
   const taskArgs = {

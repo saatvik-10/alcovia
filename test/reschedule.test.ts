@@ -1,10 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  call,
-  errorCode,
-  setupTestState,
-  resetData,
-} from "../src/utils/helpers";
+import { call, errorCode, setupTestState, resetData } from "./helpers";
 import { app } from "../server";
 
 setupTestState();

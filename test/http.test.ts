@@ -1,10 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  call,
-  errorCode,
-  setupTestState,
-  resetData,
-} from "../src/utils/helpers";
+import { call, errorCode, setupTestState, resetData } from "./helpers";
 import { app, tools } from "../server";
 
 setupTestState();
@@ -97,7 +92,35 @@ test("Fetch handler returns the documented HTTP envelopes", async () => {
     method: "POST",
     body: JSON.stringify({ caller_id: "ST001", role: "teen", args: {} }),
   });
+  expect(unknown.status).toBe(404);
   expect((await unknown.json()).error.code).toBe("not_found");
+
+  const forbidden = await app.request("/tools/get_roadmap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      caller_id: "P001",
+      role: "parent",
+      args: { student_id: "ST002" },
+    }),
+  });
+  expect(forbidden.status).toBe(403);
+  expect((await forbidden.json()).error.code).toBe("forbidden");
+
+  const conflict = await app.request("/tools/reschedule_session", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      caller_id: "P014",
+      role: "parent",
+      args: {
+        session_id: "S005",
+        new_datetime: "2026-12-26T18:15:00+05:30",
+      },
+    }),
+  });
+  expect(conflict.status).toBe(409);
+  expect((await conflict.json()).error.code).toBe("needs_clarification");
   const wrongMethod = await app.request("/tools/get_roadmap");
   expect(wrongMethod.status).toBe(404);
 });

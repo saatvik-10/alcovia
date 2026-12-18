@@ -1,10 +1,5 @@
 import { expect, test } from "bun:test";
-import {
-  call,
-  errorCode,
-  setupTestState,
-  resetData,
-} from "../src/utils/helpers";
+import { call, errorCode, setupTestState, resetData } from "./helpers";
 
 setupTestState();
 
@@ -184,6 +179,17 @@ test("internal FAQs are restricted to coaches", async () => {
     args: { query: "refund policy" },
   });
   expect(updated.data.results[0].faq_id).toBe("F018");
+  const rescheduling = await call("search_faqs", {
+    caller_id: "ST001",
+    role: "teen",
+    args: { query: "reschedule session" },
+  });
+  expect(
+    rescheduling.data.results.some((faq: any) => faq.faq_id === "F017"),
+  ).toBe(true);
+  expect(
+    rescheduling.data.results.some((faq: any) => faq.faq_id === "F002"),
+  ).toBe(false);
   expect(
     (
       await call("search_faqs", {
