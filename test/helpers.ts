@@ -1,5 +1,5 @@
 import { afterAll, beforeEach } from "bun:test";
-import { callTool, resetData } from "../../server";
+import { callTool, resetData } from "../server";
 export { resetData };
 
 export type ToolResponse = {
