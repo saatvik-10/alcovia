@@ -7,7 +7,7 @@
     "dev:api": "bun --watch server.ts",
     "dev:ui": "vite",
     "build": "vite build",
-    "start": "bun run build && bun server.ts",
+    "start": "bun server.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
