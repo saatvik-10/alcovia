@@ -323,28 +323,45 @@ test("rescheduling requires 12 hours of notice", async () => {
     role: "parent",
     args: { student_id: "ST007", status: "upcoming" },
   });
-  expect(unchanged.data.sessions.find((s: any) => s.session_id === "S007").start)
-    .toBe("2026-12-21T06:00:00Z");
+  expect(
+    unchanged.data.sessions.find((s: any) => s.session_id === "S007").start,
+  ).toBe("2026-12-21T06:00:00Z");
 });
 
 test("a student can reschedule only three times in the dataset's current month", async () => {
   const dates = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"];
-  const results = await Promise.all(dates.map(async (day) => {
-    try {
-      return await call("reschedule_session", {
-        caller_id: "P014",
-        role: "parent",
-        args: { session_id: "S005", new_datetime: `${day}T17:30:00+05:30` },
-      });
-    } catch (error) {
-      return { ok: false, error: { code: (error as { code?: string }).code } };
-    }
-  }));
+  const results = await Promise.all(
+    dates.map(async (day) => {
+      try {
+        return await call("reschedule_session", {
+          caller_id: "P014",
+          role: "parent",
+          args: { session_id: "S005", new_datetime: `${day}T17:30:00+05:30` },
+        });
+      } catch (error) {
+        return {
+          ok: false,
+          error: { code: (error as { code?: string }).code },
+        };
+      }
+    }),
+  );
   expect(results.filter((result) => result.ok)).toHaveLength(3);
-  expect(results.filter((result) => result.error?.code === "invalid_request")).toHaveLength(1);
-  const rows = (await Bun.file(`${import.meta.dir}/../actions_log.jsonl`).text())
-    .trim().split("\n").map((line) => JSON.parse(line));
-  expect(rows.filter((row: any) => row.tool === "reschedule_session" && row.student_id === "ST014")).toHaveLength(3);
+  expect(
+    results.filter((result) => result.error?.code === "invalid_request"),
+  ).toHaveLength(1);
+  const rows = (
+    await Bun.file(`${import.meta.dir}/../actions_log.jsonl`).text()
+  )
+    .trim()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+  expect(
+    rows.filter(
+      (row: any) =>
+        row.tool === "reschedule_session" && row.student_id === "ST014",
+    ),
+  ).toHaveLength(3);
   const finalSession = await call("list_sessions", {
     caller_id: "ST014",
     role: "teen",
