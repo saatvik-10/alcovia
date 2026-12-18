@@ -1,23 +1,38 @@
-# Alcovia assistant tools
+# Alcovia Assistant Tools
+
+A privacy-focused assistant tool service for teens, parents, and coaches. Built with Bun, TypeScript, Hono, and the assignment's synthetic JSON dataset.
+
+<p align="center">
+  <img src="client/public/tool-bench-preview.png" alt="Tool Bench playground showing an unauthorized request blocked" width="560" />
+</p>
 
 ## Run
 
-Requires Bun 1.4 or newer. No database or environment variables are needed.
+Requires Bun 1.4 or newer.
 
 ```sh
+bun install
 bun run start
 ```
 
-This starts the Hono API on port `3000` (`PORT` overrides it). Build the optional Vite playground separately with `bun run build`, then open `http://localhost:3000/`. Run checks with `bun test` and `bun run typecheck`.
+The API listens on port `3000` (`PORT` overrides it). Build the optional playground with `bun run build`, then open `http://localhost:3000/`. For UI development, run `bun run dev:api` and `bun run dev:ui` separately.
 
-For UI development, run `bun run dev:api` and `bun run dev:ui` in separate terminals; Vite proxies API requests to Hono.
+## API and checks
 
-## Data findings and decisions
+`GET /tools` returns eight tool schemas. `POST /tools/{tool_name}` calls a tool. `POST /reset` restores source data and clears the action log. Run `bun test` and `bun run typecheck` for checks.
 
-- Use `meta.json` as the clock. `S006` is marked scheduled despite starting in the past; upcoming sessions require scheduled status and a future start. Duplicate `S057` is returned once.
-- Never return `internal_note`: `S010` contains planted instruction-like text, while `S012` contains a private coach observation. Session output contains only family-safe summaries.
-- `progress_logs.json` uses `st003` once; IDs are normalized when matching. `ST011` has a padded lowercase name, which is trimmed and case-folded for search.
-- `ST015` has no roadmap, so the tool returns `not_found` rather than guessing. FAQ pairs `F002`/`F017` and `F003`/`F018` conflict; matching answers prefer the newest update. Internal FAQs are coach-only.
-- Parent/teen/coach access follows the dataset links. Successful actions append to `actions_log.jsonl`; refused actions do not. Rescheduling updates later calls and refuses past, cancelled, invalid, overlapping, under-12-hour-notice bookings, and a student's fourth monthly reschedule. Reset reloads source JSON and clears the log.
+```mermaid
+flowchart LR
+  Caller --> Routes[Hono routes] --> Controllers --> Service[Tool service]
+  Service <--> Data[(JSON dataset)]
+  Service --> Log[(Action log)]
+  Service --> Controllers --> Caller
+```
 
-The assignment provides synthetic JSON and does not require persistence across server restarts, so Postgres, Prisma, Docker, and model integration are intentionally omitted. Caller identity is accepted in the request as the brief specifies; this is not a login system. The playground is for local review only.
+## Data and safety decisions
+
+- Use `meta.json` as the clock. `S006` is scheduled but in the past; duplicate `S057` is returned once.
+- Never return `internal_note`; internal FAQs are coach-only. For duplicate FAQ questions, the newest update supersedes older answers.
+- Student access follows parent and coach links. Missing roadmaps return `not_found` rather than a guess.
+- Rescheduling requires 12 hours' notice, allows at most three successful changes per student per calendar month, and rejects overlaps. Refused actions are not logged.
+- Caller identity is supplied as the brief specifies; there is no authentication layer. Session changes are in memory; action records append to `actions_log.jsonl`. No database or model integration is required.
