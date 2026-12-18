@@ -215,11 +215,17 @@ async function execute(toolName: string, user: Identity, args: Args) {
           "needs_clarification",
           "That time overlaps another scheduled session. Choose a different time.",
         );
-      const recorded = await appendAction(toolName, user, crypto.randomUUID(), {
-        session_id: session.session_id,
-        student_id: student.student_id,
-        new_datetime: args.new_datetime,
-      }, 3);
+      const recorded = await appendAction(
+        toolName,
+        user,
+        crypto.randomUUID(),
+        {
+          session_id: session.session_id,
+          student_id: student.student_id,
+          new_datetime: args.new_datetime,
+        },
+        3,
+      );
       if (!recorded)
         return fail(
           "invalid_request",

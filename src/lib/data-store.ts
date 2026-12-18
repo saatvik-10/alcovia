@@ -84,9 +84,20 @@ export function appendAction(
     if (monthlyRescheduleLimit !== undefined) {
       const count = actionLog.split("\n").filter((entry) => {
         try {
-          const action = JSON.parse(entry) as { tool?: string; student_id?: string; created_at?: string };
-          return action.tool === "reschedule_session" && action.student_id === fields.student_id && action.created_at !== undefined && monthKey(action.created_at) === currentMonth;
-        } catch { return false; }
+          const action = JSON.parse(entry) as {
+            tool?: string;
+            student_id?: string;
+            created_at?: string;
+          };
+          return (
+            action.tool === "reschedule_session" &&
+            action.student_id === fields.student_id &&
+            action.created_at !== undefined &&
+            monthKey(action.created_at) === currentMonth
+          );
+        } catch {
+          return false;
+        }
       }).length;
       if (count >= monthlyRescheduleLimit) return;
     }
