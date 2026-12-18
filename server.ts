@@ -1,8 +1,8 @@
 import { app } from "./src/app";
 export { app } from "./src/app";
-export { callTool } from "./src/lib/tool-service";
+export { callTool } from "./src/lib/tools/tool-service";
 export { resetData } from "./src/lib/data-store";
-export { tools } from "./src/lib/tool-definitions";
+export { tools } from "./src/lib/tools/tool-definitions";
 
 if (import.meta.main) {
   const server = Bun.serve({
