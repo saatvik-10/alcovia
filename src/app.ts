@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import type { ContentfulStatusCode } from "hono/utils/http-status";
 import { playgroundRoutes } from "./routes/playground.routes";
 import { toolRoutes } from "./routes/tool.routes";
 import { ToolError } from "./utils/tool-error";
@@ -15,7 +16,7 @@ app.notFound((c) =>
 );
 app.onError((error, c) => {
   const known = error instanceof ToolError;
-  const status = !known
+  const status: ContentfulStatusCode = !known
     ? 500
     : error.code === "forbidden"
       ? 403
