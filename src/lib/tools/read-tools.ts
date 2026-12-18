@@ -62,7 +62,8 @@ export function executeReadTool(toolName: string, user: Identity, args: Args) {
             return false;
           seen.add(session.session_id);
           const starts = Date.parse(session.start);
-          if (args.status === "upcoming") return session.status === "scheduled" && starts > now;
+          if (args.status === "upcoming")
+            return session.status === "scheduled" && starts > now;
           if (args.status === "past") return starts <= now;
           return true;
         })
@@ -97,13 +98,16 @@ export function executeReadTool(toolName: string, user: Identity, args: Args) {
     case "search_faqs": {
       const query = clean(args.query).toLocaleLowerCase();
       if (!query) return fail("invalid_request", "query is required.");
-      const terms = [...new Set(query.split(/\W+/).filter((word) => word.length > 1))];
+      const terms = [
+        ...new Set(query.split(/\W+/).filter((word) => word.length > 1)),
+      ];
       const latestFaqs = new Map<string, (typeof data.faqs)[number]>();
       for (const faq of data.faqs) {
         if (faq.audience === "internal" && user.role !== "coach") continue;
         const key = `${faq.audience}:${faq.question.trim().toLocaleLowerCase().replace(/\s+/g, " ")}`;
         const current = latestFaqs.get(key);
-        if (!current || faq.updated_at > current.updated_at) latestFaqs.set(key, faq);
+        if (!current || faq.updated_at > current.updated_at)
+          latestFaqs.set(key, faq);
       }
       const results = [...latestFaqs.values()]
         .map((faq) => {

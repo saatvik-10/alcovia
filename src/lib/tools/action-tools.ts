@@ -1,6 +1,12 @@
 import { requireStudent } from "../../utils/access-control";
 import { fail } from "../../utils/tool-error";
-import { appendAction, getData, nextActionId, now, rollbackActionId } from "../data-store";
+import {
+  appendAction,
+  getData,
+  nextActionId,
+  now,
+  rollbackActionId,
+} from "../data-store";
 import type { Args, Identity } from "../types";
 import { clean, visibleSession } from "./tool-utils";
 
@@ -34,14 +40,20 @@ export async function executeActionTool(
           "new_datetime must be a valid ISO-8601 datetime with timezone.",
         );
       if (session.status !== "scheduled" || Date.parse(session.start) <= now)
-        return fail("invalid_request", "Only future scheduled sessions can be rescheduled.");
+        return fail(
+          "invalid_request",
+          "Only future scheduled sessions can be rescheduled.",
+        );
       if (Date.parse(session.start) - now < 12 * 60 * 60 * 1000)
         return fail(
           "invalid_request",
           "Sessions must be rescheduled at least 12 hours before their current start time.",
         );
       if (newStart <= now)
-        return fail("invalid_request", "The new session time must be in the future.");
+        return fail(
+          "invalid_request",
+          "The new session time must be in the future.",
+        );
       const duration = session.duration_min * 60000;
       const overlap = data.sessions.some(
         (other) =>
@@ -76,13 +88,16 @@ export async function executeActionTool(
           "A student can reschedule at most 3 sessions per calendar month.",
         );
       for (const item of matches) item.start = args.new_datetime;
-      return ok({ session: visibleSession({ ...session, start: args.new_datetime }) });
+      return ok({
+        session: visibleSession({ ...session, start: args.new_datetime }),
+      });
     }
     case "escalate_to_coach": {
       const student = requireStudent(user, args.student_id);
       const reason = clean(args.reason);
       const summary = clean(args.summary);
-      if (!reason || !summary) return fail("invalid_request", "reason and summary are required.");
+      if (!reason || !summary)
+        return fail("invalid_request", "reason and summary are required.");
       const taskId = nextActionId("task");
       try {
         await appendAction(toolName, user, taskId, {
@@ -110,7 +125,10 @@ export async function executeActionTool(
       if (!text) return fail("invalid_request", "text is required.");
       const feedbackId = nextActionId("feedback");
       try {
-        await appendAction(toolName, user, feedbackId, { student_id: student.student_id, text });
+        await appendAction(toolName, user, feedbackId, {
+          student_id: student.student_id,
+          text,
+        });
       } catch (error) {
         rollbackActionId("feedback");
         throw error;
