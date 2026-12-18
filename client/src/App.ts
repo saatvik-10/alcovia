@@ -129,6 +129,7 @@ export function mountApp(root: HTMLElement) {
         );
         expected = undefined;
       } catch (error) {
+        expected = undefined;
         response.setState("Request failed", "blocked");
         response.showResponse(String(error));
       }
@@ -143,6 +144,9 @@ export function mountApp(root: HTMLElement) {
       } catch (error) {
         showToast(String(error));
       }
+    },
+    () => {
+      expected = undefined;
     },
   );
 
