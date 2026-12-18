@@ -11,6 +11,7 @@ export function mountRequestForm(
   root: HTMLElement,
   onRun: (tool: string, request: Request) => void,
   onReset: () => void,
+  onChange: () => void,
 ) {
   const inputClasses =
     "min-h-[43px] w-full rounded-[11px] border border-[#e7d1b6] bg-[#fff8ec] px-3 py-2.5 text-ink shadow-press";
@@ -229,6 +230,7 @@ export function mountRequestForm(
   toolSelect.addEventListener("change", () => {
     const tool = selectedTool();
     if (tool) renderArgs(tool);
+    onChange();
   });
   role.addEventListener("change", () => {
     caller.value =
@@ -237,7 +239,11 @@ export function mountRequestForm(
         : role.value === "parent"
           ? "P001"
           : "C01";
+    onChange();
   });
+  caller.addEventListener("input", onChange);
+  args.addEventListener("input", onChange);
+  args.addEventListener("change", onChange);
 
   runButton.addEventListener("click", submit);
   resetButton.addEventListener("click", onReset);
