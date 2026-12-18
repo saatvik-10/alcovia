@@ -1,0 +1,22 @@
+{
+  "name": "alcovia-assistant-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:api": "bun --watch server.ts",
+    "dev:ui": "vite",
+    "build": "vite build",
+    "start": "bun run build && bun server.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hono": "^5.0.3",
+    "vite": "^8.4.4"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
