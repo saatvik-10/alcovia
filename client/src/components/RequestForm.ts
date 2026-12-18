@@ -1,4 +1,5 @@
 import type { Scenario, Tool } from "../types";
+import { node } from "../dom";
 
 type Request = {
   caller_id: string;
@@ -11,55 +12,190 @@ export function mountRequestForm(
   onRun: (tool: string, request: Request) => void,
   onReset: () => void,
 ) {
-  root.innerHTML = `<section class="panel" aria-labelledby="request-title">
-    <div class="panel-head"><h2 id="request-title">Build a request</h2><span class="step" aria-hidden="true">01</span></div>
-    <label class="field"><span>Caller role</span><select id="role"><option value="teen">Teen</option><option value="parent">Parent</option><option value="coach">Coach</option></select></label>
-    <label class="field"><span>Caller ID</span><input id="caller" value="ST003" autocomplete="off" spellcheck="false" aria-describedby="caller-hint"></label>
-    <p class="hint" id="caller-hint">Caller identity is simulated here. Try another ID to inspect access checks.</p>
-    <label class="field"><span>Tool</span><select id="tool"></select></label>
-    <p id="description" class="tool-description" aria-live="polite"></p><div id="args" class="args"></div>
-    <div class="actions"><button id="run" class="btn" type="button">Run tool</button><button id="reset" class="btn btn-secondary" type="button">Reset data</button></div>
-    <div class="scenarios"><h3>Load a scenario</h3><p>Scenarios prefill a request; press Run tool to send it.</p><div id="scenarios" class="scenario-list"></div></div>
-  </section>`;
-  const role = root.querySelector<HTMLSelectElement>("#role")!;
-  const caller = root.querySelector<HTMLInputElement>("#caller")!;
-  const toolSelect = root.querySelector<HTMLSelectElement>("#tool")!;
-  const description = root.querySelector<HTMLElement>("#description")!;
-  const args = root.querySelector<HTMLElement>("#args")!;
+  const inputClasses =
+    "min-h-[43px] w-full rounded-[11px] border border-[#e7d1b6] bg-[#fff8ec] px-3 py-2.5 text-ink shadow-press";
+
+  const role = node(
+    "select",
+    inputClasses,
+    ...[
+      ["teen", "Teen"],
+      ["parent", "Parent"],
+      ["coach", "Coach"],
+    ].map(([value, label]) => {
+      const option = node("option", "", label);
+      option.value = value;
+      return option;
+    }),
+  );
+  role.id = "role";
+
+  const caller = node("input", inputClasses);
+  caller.id = "caller";
+  caller.value = "ST003";
+  caller.autocomplete = "off";
+  caller.spellcheck = false;
+  caller.setAttribute("aria-describedby", "caller-hint");
+
+  const toolSelect = node("select", inputClasses);
+  toolSelect.id = "tool";
+
+  const description = node(
+    "p",
+    "mb-[13px] min-h-[43px] rounded-r-[9px] border-l-[3px] border-wine bg-[#f9ead5] px-3 py-2.5 text-xs text-[#624642]",
+  );
+
+  description.id = "description";
+  description.setAttribute("aria-live", "polite");
+
+  const args = node("div", "grid gap-[9px]");
+  args.id = "args";
+
+  const requestTitle = node(
+    "h2",
+    "m-0 font-display text-[21px] leading-tight text-wine-dark",
+    "Build a request",
+  );
+  requestTitle.id = "request-title";
+
+  const step = node(
+    "span",
+    "grid size-[27px] place-items-center rounded-[9px] bg-wine text-xs font-extrabold text-cream shadow-step",
+    "01",
+  );
+  step.setAttribute("aria-hidden", "true");
+
+  const roleField = node(
+    "label",
+    "mb-[13px] grid gap-1.5",
+    node("span", "text-xs font-extrabold text-wine-dark", "Caller role"),
+    role,
+  );
+
+  const callerField = node(
+    "label",
+    "mb-[13px] grid gap-1.5",
+    node("span", "text-xs font-extrabold text-wine-dark", "Caller ID"),
+    caller,
+  );
+
+  const callerHint = node(
+    "p",
+    "-mt-1 mb-[13px] text-[11px] text-muted",
+    "Caller identity is simulated here. Try another ID to inspect access checks.",
+  );
+  callerHint.id = "caller-hint";
+
+  const toolField = node(
+    "label",
+    "mb-[13px] grid gap-1.5",
+    node("span", "text-xs font-extrabold text-wine-dark", "Tool"),
+    toolSelect,
+  );
+
+  const runButton = node(
+    "button",
+    "min-h-[43px] cursor-pointer rounded-xl border border-[#f8d5ba] bg-primary px-[15px] py-2.5 text-[13px] font-extrabold text-cream shadow-button transition-transform duration-150 hover:-translate-y-px active:translate-y-px active:shadow-press motion-reduce:transition-none max-[450px]:w-full",
+    "Run tool",
+  );
+  runButton.id = "run";
+  runButton.type = "button";
+
+  const resetButton = node(
+    "button",
+    "min-h-[43px] cursor-pointer rounded-xl border border-[#e5cfb2] bg-secondary px-[15px] py-2.5 text-[13px] font-extrabold text-wine shadow-button-secondary transition-transform duration-150 hover:-translate-y-px active:translate-y-px active:shadow-press motion-reduce:transition-none max-[450px]:w-full",
+    "Reset data",
+  );
+
+  resetButton.id = "reset";
+  resetButton.type = "button";
+
+  const scenariosRoot = node("div", "flex flex-wrap gap-2");
+  scenariosRoot.id = "scenarios";
+
+  const section = node(
+    "section",
+    "min-w-0 rounded-[20px] border border-[#fff8ec] bg-panel p-4 shadow-lift sm:p-5",
+    node(
+      "div",
+      "mb-[15px] flex items-center justify-between gap-2.5",
+      requestTitle,
+      step,
+    ),
+    roleField,
+    callerField,
+    callerHint,
+    toolField,
+    description,
+    args,
+    node(
+      "div",
+      "mt-4 flex gap-2.5 max-[450px]:flex-col",
+      runButton,
+      resetButton,
+    ),
+    node(
+      "div",
+      "mt-5 border-t border-[#dfc7aa] pt-[15px]",
+      node(
+        "h3",
+        "mt-0 mb-[9px] font-display text-[15px] font-bold text-wine-dark",
+        "Load a scenario",
+      ),
+      node(
+        "p",
+        "mt-0 mb-[10px] text-[11px] text-muted",
+        "Scenarios prefill a request; press Run tool to send it.",
+      ),
+      scenariosRoot,
+    ),
+  );
+  section.setAttribute("aria-labelledby", requestTitle.id);
+
+  root.replaceChildren(section);
+
   let tools: Tool[] = [];
 
   function selectedTool() {
     return tools.find((tool) => tool.name === toolSelect.value);
   }
+
   function renderArgs(tool: Tool) {
     args.replaceChildren();
     description.textContent = tool.description;
     for (const [name, schema] of Object.entries(tool.parameters.properties)) {
-      const wrapper = document.createElement("label");
-      wrapper.className = "arg-field";
-      const label = document.createElement("span");
-      label.className = "arg-label";
+      const label = node("span", "text-xs font-extrabold text-wine-dark");
       label.textContent = `${name} · ${tool.parameters.required?.includes(name) ? "required" : "optional"}`;
-      const detail = document.createElement("small");
-      detail.textContent = schema.description;
-      label.append(" ", detail);
-      const input = schema.enum
-        ? document.createElement("select")
-        : document.createElement("input");
+      const detail = node(
+        "small",
+        "font-medium text-muted",
+        schema.description,
+      );
+      const input = schema.enum ? node("select") : node("input");
       if (input instanceof HTMLSelectElement) {
-        input.add(new Option("Choose a value", ""));
-        schema.enum?.forEach((item) => input.add(new Option(item, item)));
+        const placeholder = node("option", "", "Choose a value");
+        placeholder.value = "";
+        input.add(placeholder);
+        schema.enum?.forEach((item) => {
+          const option = node("option", "", item);
+          option.value = item;
+          input.add(option);
+        });
       } else {
         input.type = "text";
         input.placeholder = schema.description;
         input.autocomplete = "off";
       }
+      input.className =
+        "min-h-[43px] w-full rounded-[11px] border border-[#e7d1b6] bg-[#fff8ec] px-3 py-2.5 text-ink shadow-press placeholder:text-muted";
       input.dataset.arg = name;
       input.setAttribute("aria-label", name);
-      wrapper.append(label, input);
+      label.append(" ", detail);
+      const wrapper = node("label", "grid gap-[5px]", label, input);
       args.append(wrapper);
     }
   }
+
   function loadScenario(scenario: Scenario) {
     role.value = scenario.role;
     caller.value = scenario.caller;
@@ -74,6 +210,7 @@ export function mountRequestForm(
       if (field) field.value = value;
     }
   }
+
   function submit() {
     const values = [
       ...args.querySelectorAll<HTMLInputElement | HTMLSelectElement>(
@@ -101,10 +238,12 @@ export function mountRequestForm(
           ? "P001"
           : "C01";
   });
-  root.querySelector("#run")!.addEventListener("click", submit);
-  root.querySelector("#reset")!.addEventListener("click", onReset);
+
+  runButton.addEventListener("click", submit);
+  resetButton.addEventListener("click", onReset);
+
   return {
-    scenariosRoot: root.querySelector<HTMLElement>("#scenarios")!,
+    scenariosRoot,
     setTools(next: Tool[]) {
       tools = next;
       for (const item of tools)
