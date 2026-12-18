@@ -328,6 +328,20 @@ test("rescheduling requires 12 hours of notice", async () => {
   ).toBe("2026-12-21T06:00:00Z");
 });
 
+test("the 12-hour notice boundary accepts +1 second and rejects -1 second", async () => {
+  const request = (new_datetime: string) => ({
+    caller_id: "P014",
+    role: "parent",
+    args: { session_id: "S005", new_datetime },
+  });
+  expect((await call("reschedule_session", request("2026-12-21T22:00:01+05:30"))).ok).toBe(true);
+  expect((await call("reschedule_session", request("2026-12-23T17:30:00+05:30"))).ok).toBe(true);
+
+  await resetData();
+  expect((await call("reschedule_session", request("2026-12-21T21:59:59+05:30"))).ok).toBe(true);
+  expect(await errorCode(() => call("reschedule_session", request("2026-12-23T17:30:00+05:30")))).toBe("invalid_request");
+});
+
 test("a student can reschedule only three times in the dataset's current month", async () => {
   const dates = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"];
   const results = await Promise.all(
@@ -465,6 +479,25 @@ test("rescheduling is persisted and reset restores source data", async () => {
   );
 });
 
+test("POST /reset clears action state through the HTTP route", async () => {
+  await call("reschedule_session", {
+    caller_id: "P014",
+    role: "parent",
+    args: { session_id: "S005", new_datetime: "2026-12-28T17:30:00+05:30" },
+  });
+  const response = await app.request("/reset", { method: "POST" });
+  expect(response.status).toBe(200);
+  expect(await response.json()).toEqual({ ok: true, data: { reset: true } });
+  const after = await call("list_sessions", {
+    caller_id: "ST014",
+    role: "teen",
+    args: { student_id: "ST014", status: "upcoming" },
+  });
+  expect(after.data.sessions.find((session: any) => session.session_id === "S005").start)
+    .toBe("2026-12-29T16:30:00+05:30");
+  expect(await Bun.file(`${import.meta.dir}/../actions_log.jsonl`).text()).toBe("");
+});
+
 test("tool catalogue exposes argument schemas and rejects invalid argument types", async () => {
   expect(tools).toHaveLength(8);
   expect(
@@ -528,6 +561,26 @@ test("Fetch handler returns the documented HTTP envelopes", async () => {
   });
   expect(invalid.status).toBe(400);
   expect((await invalid.json()).error.code).toBe("invalid_request");
+
+  const noArgs = await app.request("/tools/get_roadmap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ caller_id: "ST001", role: "teen" }),
+  });
+  expect(noArgs.status).toBe(400);
+  expect((await noArgs.json()).error.code).toBe("invalid_request");
+
+  const badRole = await app.request("/tools/get_roadmap", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      caller_id: "ST001",
+      role: "admin",
+      args: { student_id: "ST001" },
+    }),
+  });
+  expect(badRole.status).toBe(400);
+  expect((await badRole.json()).error.code).toBe("invalid_request");
 
   const unknown = await app.request("/tools/not_a_tool", {
     method: "POST",
