@@ -80,33 +80,39 @@ export function appendAction(
 ) {
   const line = `${JSON.stringify({ action_id: actionId, tool, caller_id: user.id, role: user.role, created_at: new Date(now).toISOString(), ...fields })}\n`;
   let allowed = monthlyRescheduleLimit === undefined;
-  actionWrite = actionWrite.then(async () => {
-    if (monthlyRescheduleLimit !== undefined) {
-      const count = actionLog.split("\n").filter((entry) => {
-        try {
-          const action = JSON.parse(entry) as {
-            tool?: string;
-            student_id?: string;
-            created_at?: string;
-          };
-          return (
-            action.tool === "reschedule_session" &&
-            action.student_id === fields.student_id &&
-            action.created_at !== undefined &&
-            monthKey(action.created_at) === currentMonth
-          );
-        } catch {
-          return false;
-        }
-      }).length;
-      if (count >= monthlyRescheduleLimit) return;
-    }
-    const nextLog = actionLog + line;
-    await Bun.write(logPath, nextLog);
-    actionLog = nextLog;
-    allowed = true;
-  });
-  return actionWrite.then(() => allowed);
+  const operation = actionWrite
+    .catch(() => {})
+    .then(async () => {
+      if (monthlyRescheduleLimit !== undefined) {
+        const count = actionLog.split("\n").filter((entry) => {
+          try {
+            const action = JSON.parse(entry) as {
+              tool?: string;
+              student_id?: string;
+              created_at?: string;
+            };
+            return (
+              action.tool === "reschedule_session" &&
+              action.student_id === fields.student_id &&
+              action.created_at !== undefined &&
+              monthKey(action.created_at) === currentMonth
+            );
+          } catch {
+            return false;
+          }
+        }).length;
+        if (count >= monthlyRescheduleLimit) return;
+      }
+      const nextLog = actionLog + line;
+      await Bun.write(logPath, nextLog);
+      actionLog = nextLog;
+      allowed = true;
+    });
+  actionWrite = operation.then(
+    () => {},
+    () => {},
+  );
+  return operation.then(() => allowed);
 }
 
 export async function resetData() {
