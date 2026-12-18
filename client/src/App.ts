@@ -1,8 +1,8 @@
-import { fetchTools, invokeTool, resetData } from "./api";
+import { fetchTools, invokeTool, resetData } from "./api/api";
 import { mountRequestForm } from "./components/RequestForm";
 import { mountResponsePanel } from "./components/ResponsePanel";
 import { mountScenarioPicker } from "./components/ScenarioPicker";
-import { scenarios } from "./scenarios";
+import { scenarios } from "./scenario/scenarios";
 import type { Scenario } from "./types";
 
 export function mountApp(root: HTMLElement) {

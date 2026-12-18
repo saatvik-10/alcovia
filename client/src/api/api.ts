@@ -1,4 +1,4 @@
-import type { Result, Tool } from "./types";
+import type { Result, Tool } from "../types";
 
 export async function fetchTools(): Promise<Tool[]> {
   const response = await fetch("/tools");
