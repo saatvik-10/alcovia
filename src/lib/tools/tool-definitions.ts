@@ -1,4 +1,4 @@
-import type { ToolDefinition, ToolProperty } from "./types";
+import type { ToolDefinition, ToolProperty } from "../types";
 
 const stringArg = (description: string): ToolProperty => ({
   type: "string",
