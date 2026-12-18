@@ -15,6 +15,15 @@ app.notFound((c) =>
 );
 app.onError((error, c) => {
   const known = error instanceof ToolError;
+  const status = !known
+    ? 500
+    : error.code === "forbidden"
+      ? 403
+      : error.code === "not_found"
+        ? 404
+        : error.code === "needs_clarification"
+          ? 409
+          : 400;
   return c.json(
     {
       ok: false,
@@ -23,6 +32,6 @@ app.onError((error, c) => {
         message: known ? error.message : "The request could not be completed.",
       },
     },
-    known ? 400 : 500,
+    status,
   );
 });
