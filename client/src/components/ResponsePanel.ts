@@ -5,14 +5,27 @@ export function mountResponsePanel(root: HTMLElement) {
     <div class="well"><div class="well-label"><span>Tool response</span><span>JSON</span></div><pre id="response-output" class="empty">The response will appear here.</pre></div>
     <p id="result-note" class="note">Requests use the local synthetic dataset. Actions change local state until reset.</p>
   </section>`;
-  const state = root.querySelector<HTMLElement>('#state')!;
-  const request = root.querySelector<HTMLElement>('#request-output')!;
-  const response = root.querySelector<HTMLElement>('#response-output')!;
-  const note = root.querySelector<HTMLElement>('#result-note')!;
+  const state = root.querySelector<HTMLElement>("#state")!;
+  const request = root.querySelector<HTMLElement>("#request-output")!;
+  const response = root.querySelector<HTMLElement>("#response-output")!;
+  const note = root.querySelector<HTMLElement>("#result-note")!;
   return {
-    setState(text: string, className = 'state') { state.textContent = text; state.className = className; },
-    showRequest(value: unknown, noteText: string) { request.textContent = JSON.stringify(value, null, 2); request.className = ''; note.textContent = noteText; },
-    showResponse(value: unknown, empty = false) { response.textContent = typeof value === 'string' ? value : JSON.stringify(value, null, 2); response.className = empty ? 'empty' : ''; },
-    setNote(text: string) { note.textContent = text; },
+    setState(text: string, className = "state") {
+      state.textContent = text;
+      state.className = className;
+    },
+    showRequest(value: unknown, noteText: string) {
+      request.textContent = JSON.stringify(value, null, 2);
+      request.className = "";
+      note.textContent = noteText;
+    },
+    showResponse(value: unknown, empty = false) {
+      response.textContent =
+        typeof value === "string" ? value : JSON.stringify(value, null, 2);
+      response.className = empty ? "empty" : "";
+    },
+    setNote(text: string) {
+      note.textContent = text;
+    },
   };
 }

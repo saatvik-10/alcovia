@@ -9,5 +9,11 @@
     "skipLibCheck": true,
     "types": ["bun-types", "vite/client"]
   },
-  "include": ["server.ts", "src/**/*.ts", "test/**/*.ts", "vite.config.ts", "client/src/**/*.ts"]
+  "include": [
+    "server.ts",
+    "src/**/*.ts",
+    "test/**/*.ts",
+    "vite.config.ts",
+    "client/src/**/*.ts"
+  ]
 }

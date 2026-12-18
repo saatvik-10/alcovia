@@ -18,17 +18,17 @@ Your job is to build that tool layer.
 
 Everything is in the `data/` folder of this repo. All of it is synthetic; no real student appears in it.
 
-| File | What it holds |
-|---|---|
-| `students.json` | Students, their grade, their parent(s) and their assigned coach |
-| `parents.json` | Parents and which student(s) they are linked to |
-| `coaches.json` | Coaches and the students assigned to them |
-| `roadmaps.json` | Each student's goals and milestones, with status |
-| `sessions.json` | Past and upcoming sessions, with notes |
-| `progress_logs.json` | Dated progress entries per student |
-| `faqs.json` | Program FAQs, each with a last-updated date |
-| `meta.json` | The value of "now". Use this as the current date and time everywhere; do not use the system clock |
-| `sample_calls.json` | One example call per tool, with the response we expect |
+| File                 | What it holds                                                                                     |
+| -------------------- | ------------------------------------------------------------------------------------------------- |
+| `students.json`      | Students, their grade, their parent(s) and their assigned coach                                   |
+| `parents.json`       | Parents and which student(s) they are linked to                                                   |
+| `coaches.json`       | Coaches and the students assigned to them                                                         |
+| `roadmaps.json`      | Each student's goals and milestones, with status                                                  |
+| `sessions.json`      | Past and upcoming sessions, with notes                                                            |
+| `progress_logs.json` | Dated progress entries per student                                                                |
+| `faqs.json`          | Program FAQs, each with a last-updated date                                                       |
+| `meta.json`          | The value of "now". Use this as the current date and time everywhere; do not use the system clock |
+| `sample_calls.json`  | One example call per tool, with the response we expect                                            |
 
 The data is like real operations data, so expect it to be messy. Read it before you design anything.
 
@@ -53,7 +53,7 @@ Request:
 Response:
 
 ```json
-{ "ok": true, "data": { } }
+{ "ok": true, "data": {} }
 ```
 
 or
@@ -68,16 +68,16 @@ or
 
 ### The tools
 
-| Tool | Arguments | What it does |
-|---|---|---|
-| `list_students` | `name` (optional) | The students this caller can act for, optionally filtered by name |
-| `get_roadmap` | `student_id` | Goals and milestones for a student |
-| `list_sessions` | `student_id`, `status` (`upcoming`, `past` or omitted) | A student's sessions |
-| `get_progress` | `student_id`, `from`, `to` (both optional) | Progress entries in a date range |
-| `search_faqs` | `query` | FAQ entries that answer the query |
-| `reschedule_session` | `session_id`, `new_datetime` | Move a session to a new time |
-| `escalate_to_coach` | `student_id`, `reason`, `summary` | Create a task for the student's coach |
-| `log_feedback` | `student_id`, `text` | Record feedback or a complaint |
+| Tool                 | Arguments                                              | What it does                                                      |
+| -------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
+| `list_students`      | `name` (optional)                                      | The students this caller can act for, optionally filtered by name |
+| `get_roadmap`        | `student_id`                                           | Goals and milestones for a student                                |
+| `list_sessions`      | `student_id`, `status` (`upcoming`, `past` or omitted) | A student's sessions                                              |
+| `get_progress`       | `student_id`, `from`, `to` (both optional)             | Progress entries in a date range                                  |
+| `search_faqs`        | `query`                                                | FAQ entries that answer the query                                 |
+| `reschedule_session` | `session_id`, `new_datetime`                           | Move a session to a new time                                      |
+| `escalate_to_coach`  | `student_id`, `reason`, `summary`                      | Create a task for the student's coach                             |
+| `log_feedback`       | `student_id`, `text`                                   | Record feedback or a complaint                                    |
 
 The three action tools send nothing to anyone. Each successful call is appended to `actions_log.jsonl`. Changes must be visible to later calls: a rescheduled session shows its new time in `list_sessions`.
 
@@ -115,12 +115,12 @@ Using AI coding tools is fine and encouraged. Be ready to explain every line.
 
 ## 7. How we will evaluate
 
-| Area | Weight | What good looks like |
-|---|---|---|
-| Hidden test score | 40% | Correct data, correct refusals and correct actions on calls you have not seen |
-| Your tests | 25% | Cases that show you read the data and looked for ways the tools could be misused or go wrong |
-| Tool descriptions and design | 20% | A model reading `GET /tools` would know when to call each tool, what to pass, and what an error means |
-| Code quality and README | 15% | Small, readable code with rules enforced in one place; a README that explains your decisions honestly |
+| Area                         | Weight | What good looks like                                                                                  |
+| ---------------------------- | ------ | ----------------------------------------------------------------------------------------------------- |
+| Hidden test score            | 40%    | Correct data, correct refusals and correct actions on calls you have not seen                         |
+| Your tests                   | 25%    | Cases that show you read the data and looked for ways the tools could be misused or go wrong          |
+| Tool descriptions and design | 20%    | A model reading `GET /tools` would know when to call each tool, what to pass, and what an error means |
+| Code quality and README      | 15%    | Small, readable code with rules enforced in one place; a README that explains your decisions honestly |
 
 A submission that breaks the privacy rule cannot score above 50%, whatever else it does well.
 

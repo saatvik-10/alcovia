@@ -1,10 +1,13 @@
-import { app } from './src/backend/app';
-export { app } from './src/backend/app';
-export { callTool } from './src/backend/tools';
-export { resetData } from './src/backend/store';
-export { tools } from './src/backend/tool-definitions';
+import { app } from "./src/app";
+export { app } from "./src/app";
+export { callTool } from "./src/lib/tool-service";
+export { resetData } from "./src/lib/data-store";
+export { tools } from "./src/lib/tool-definitions";
 
 if (import.meta.main) {
-  const server = Bun.serve({ port: Number(Bun.env.PORT || 3000), fetch: app.fetch });
+  const server = Bun.serve({
+    port: Number(Bun.env.PORT || 3000),
+    fetch: app.fetch,
+  });
   console.log(`Alcovia tools listening at ${server.url}`);
 }
