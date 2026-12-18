@@ -62,7 +62,7 @@ export const tools: ToolDefinition[] = [
   ),
   define(
     "reschedule_session",
-    "Reschedule a future scheduled session for an authorized student (teen self, linked parent child, or coach-assigned student). Supply a future ISO-8601 datetime with timezone. Past, cancelled, completed, or overlapping sessions are refused. This records the change but sends no message.",
+    "Reschedule a future scheduled session for an authorized student (teen self, linked parent child, or coach-assigned student), with at least 12 hours before the current start and no more than 3 successful reschedules per student per calendar month. Supply a future ISO-8601 datetime with timezone. Past, cancelled, completed, or overlapping sessions are refused. This records the change but sends no message.",
     {
       session_id: stringArg("ID of the session."),
       new_datetime: stringArg(

@@ -25,6 +25,15 @@ const source: Dataset = {
   faqs,
 };
 export const now = Date.parse(meta.now);
+const monthKey = (value: string | number) => {
+  const parts = new Intl.DateTimeFormat("en", {
+    timeZone: meta.timezone,
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(new Date(value));
+  return `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}`;
+};
+const currentMonth = monthKey(now);
 
 let data = structuredClone(source);
 let actionLog = (await Bun.file(logPath).exists())
@@ -67,14 +76,26 @@ export function appendAction(
   user: { id: string; role: Role },
   actionId: string,
   fields: Record<string, string>,
+  monthlyRescheduleLimit?: number,
 ) {
   const line = `${JSON.stringify({ action_id: actionId, tool, caller_id: user.id, role: user.role, created_at: new Date(now).toISOString(), ...fields })}\n`;
+  let allowed = monthlyRescheduleLimit === undefined;
   actionWrite = actionWrite.then(async () => {
+    if (monthlyRescheduleLimit !== undefined) {
+      const count = actionLog.split("\n").filter((entry) => {
+        try {
+          const action = JSON.parse(entry) as { tool?: string; student_id?: string; created_at?: string };
+          return action.tool === "reschedule_session" && action.student_id === fields.student_id && action.created_at !== undefined && monthKey(action.created_at) === currentMonth;
+        } catch { return false; }
+      }).length;
+      if (count >= monthlyRescheduleLimit) return;
+    }
     const nextLog = actionLog + line;
     await Bun.write(logPath, nextLog);
     actionLog = nextLog;
+    allowed = true;
   });
-  return actionWrite;
+  return actionWrite.then(() => allowed);
 }
 
 export async function resetData() {

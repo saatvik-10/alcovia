@@ -188,6 +188,11 @@ async function execute(toolName: string, user: Identity, args: Args) {
           "invalid_request",
           "Only future scheduled sessions can be rescheduled.",
         );
+      if (Date.parse(session.start) - now < 12 * 60 * 60 * 1000)
+        return fail(
+          "invalid_request",
+          "Sessions must be rescheduled at least 12 hours before their current start time.",
+        );
       if (newStart <= now)
         return fail(
           "invalid_request",
@@ -210,11 +215,16 @@ async function execute(toolName: string, user: Identity, args: Args) {
           "needs_clarification",
           "That time overlaps another scheduled session. Choose a different time.",
         );
-      await appendAction(toolName, user, crypto.randomUUID(), {
+      const recorded = await appendAction(toolName, user, crypto.randomUUID(), {
         session_id: session.session_id,
         student_id: student.student_id,
         new_datetime: args.new_datetime,
-      });
+      }, 3);
+      if (!recorded)
+        return fail(
+          "invalid_request",
+          "A student can reschedule at most 3 sessions per calendar month.",
+        );
       for (const item of matches) item.start = args.new_datetime;
       return ok({
         session: visibleSession({ ...session, start: args.new_datetime }),
