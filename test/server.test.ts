@@ -306,6 +306,55 @@ test("refused or overlapping reschedules do not mutate sessions or append action
   ).toBe("2026-12-29T16:30:00+05:30");
 });
 
+test("rescheduling requires 12 hours of notice", async () => {
+  const request = {
+    caller_id: "P008",
+    role: "parent",
+    args: { session_id: "S007", new_datetime: "2026-12-22T10:00:00+05:30" },
+  };
+  expect(await errorCode(() => call("reschedule_session", request))).toBe(
+    "invalid_request",
+  );
+  expect(await Bun.file(`${import.meta.dir}/../actions_log.jsonl`).text()).toBe(
+    "",
+  );
+  const unchanged = await call("list_sessions", {
+    caller_id: "P008",
+    role: "parent",
+    args: { student_id: "ST007", status: "upcoming" },
+  });
+  expect(unchanged.data.sessions.find((s: any) => s.session_id === "S007").start)
+    .toBe("2026-12-21T06:00:00Z");
+});
+
+test("a student can reschedule only three times in the dataset's current month", async () => {
+  const dates = ["2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"];
+  const results = await Promise.all(dates.map(async (day) => {
+    try {
+      return await call("reschedule_session", {
+        caller_id: "P014",
+        role: "parent",
+        args: { session_id: "S005", new_datetime: `${day}T17:30:00+05:30` },
+      });
+    } catch (error) {
+      return { ok: false, error: { code: (error as { code?: string }).code } };
+    }
+  }));
+  expect(results.filter((result) => result.ok)).toHaveLength(3);
+  expect(results.filter((result) => result.error?.code === "invalid_request")).toHaveLength(1);
+  const rows = (await Bun.file(`${import.meta.dir}/../actions_log.jsonl`).text())
+    .trim().split("\n").map((line) => JSON.parse(line));
+  expect(rows.filter((row: any) => row.tool === "reschedule_session" && row.student_id === "ST014")).toHaveLength(3);
+  const finalSession = await call("list_sessions", {
+    caller_id: "ST014",
+    role: "teen",
+    args: { student_id: "ST014", status: "upcoming" },
+  });
+  expect(dates.slice(0, 3).map((day) => `${day}T17:30:00+05:30`)).toContain(
+    finalSession.data.sessions.find((s: any) => s.session_id === "S005").start,
+  );
+});
+
 test("successful action calls get unique IDs, correct coach routing, and one log row each", async () => {
   const taskArgs = {
     student_id: "ST009",
