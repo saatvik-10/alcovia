@@ -8,6 +8,7 @@
     "dev:ui": "vite",
     "build": "vite build",
     "start": "bun server.ts",
+    "pre-submit": "bun scripts/pre-submit.ts",
     "test": "bun test",
     "typecheck": "tsc --noEmit"
   },
