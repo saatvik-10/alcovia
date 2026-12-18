@@ -1,7 +1,7 @@
 import type { Context } from "hono";
 import { resetData } from "../lib/data-store";
-import { tools } from "../lib/tool-definitions";
-import { callTool } from "../lib/tool-service";
+import { tools } from "../lib/tools/tool-definitions";
+import { callTool } from "../lib/tools/tool-service";
 import { ToolError } from "../utils/tool-error";
 
 export const listTools = (c: Context) => c.json({ tools });
