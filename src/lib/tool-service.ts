@@ -139,8 +139,15 @@ async function execute(toolName: string, user: Identity, args: Args) {
       const terms = [
         ...new Set(query.split(/\W+/).filter((word) => word.length > 1)),
       ];
-      const results = data.faqs
-        .filter((faq) => faq.audience !== "internal" || user.role === "coach")
+      const latestFaqs = new Map<string, (typeof data.faqs)[number]>();
+      for (const faq of data.faqs) {
+        if (faq.audience === "internal" && user.role !== "coach") continue;
+        const key = `${faq.audience}:${faq.question.trim().toLocaleLowerCase().replace(/\s+/g, " ")}`;
+        const current = latestFaqs.get(key);
+        if (!current || faq.updated_at > current.updated_at)
+          latestFaqs.set(key, faq);
+      }
+      const results = [...latestFaqs.values()]
         .map((faq) => {
           const text = `${faq.question} ${faq.answer}`.toLocaleLowerCase();
           const score = terms.reduce(
